@@ -13,6 +13,7 @@ import './pages/Visualizer.css';
 import {Routes, Route ,Navigate, useLocation} from "react-router";
 import { useDispatch, useSelector } from 'react-redux';
 import { checkAuth } from "./authSlice";
+import safeDestination from './utils/destination';
 import { lazy, Suspense, useEffect, useState } from "react";
 import LandingPage from "./pages/LandingPage";
 
@@ -41,6 +42,8 @@ const Peer = lazy(() => import('./pages/Peer'));
 const Events = lazy(() => import('./pages/Events'));
 const Compiler = lazy(() => import('./pages/Compiler'));
 const PracticePlan = lazy(() => import('./pages/PracticePlan'));
+const Leaderboard = lazy(() => import('./pages/Leaderboard'));
+const Certificate = lazy(() => import('./pages/Certificate'));
 const CompanySheets = lazy(() => import('./pages/CompanySheets'));
 const progressTool = name => lazy(() => import('./pages/ProgressTools').then(module => ({ default: module[name] })));
 const Analytics = progressTool('Analytics');
@@ -50,7 +53,7 @@ const QualityPanel = progressTool('QualityPanel');
 const IntegrityReview = progressTool('IntegrityReview');
 
 // These pages do not need the session, so they render while the API is still waking up.
-const isPublicPage = path => /^\/(visualizer|login|signup)?\/?$/.test(path) || /^\/u\/[^/]+\/?$/.test(path);
+const isPublicPage = path => /^\/(visualizer|login|signup)?\/?$/.test(path) || /^\/(u|certificate)\/[^/]+\/?$/.test(path);
 
 function PageLoader({ waking = false }) {
   const [slow, setSlow] = useState(false);
@@ -69,8 +72,7 @@ function App(){
   
   const dispatch = useDispatch();
   const location = useLocation();
-  const from = location.state?.from;
-  const loginDestination = typeof from === 'string' && (/^\/(dashboard|contest|learn|roadmap|revision|peer|events|compiler|plan|sheets)$/.test(from) || /^\/peer\/[a-f0-9]{32}$/.test(from) || /^\/events\/[a-f0-9]{24}$/.test(from)) ? from : '/home';
+  const loginDestination = safeDestination(location.state?.from);
   const {isAuthenticated,user,initialized} = useSelector((state)=>state.auth);
 
   // check initial authentication
@@ -104,6 +106,8 @@ function App(){
 <Route path="/peer" element={<Peer />} />
 <Route path="/peer/:invite" element={<Peer />} />
 <Route path="/events" element={<Events />} />
+<Route path="/leaderboard" element={<Leaderboard />} />
+<Route path="/certificate/:code" element={<Certificate />} />
 <Route path="/events/:eventId" element={<Events />} />
 
 {/* Auth */}
@@ -113,16 +117,16 @@ function App(){
 <Route path="/signup" element={isAuthenticated ? <Navigate to={loginDestination} replace /> : <Signup />} />
 
 {/* Main Platform */}
-<Route path="/practice" element={isAuthenticated ? <Homepage /> : <Navigate to="/login" />} />
+<Route path="/practice" element={<Homepage key={user?._id} />} />
 
-<Route path="/home" element={isAuthenticated ? <Homepage /> : <Navigate to="/login" />} />
+<Route path="/home" element={<Homepage key={user?._id} />} />
 
 <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
 
 {/* <Route path="/problem/:problemId" element={<ProblemPage />} /> */}
 <Route
 path="/problem/:problemId"
-element={isAuthenticated ? <ProblemPage /> : <Navigate to="/login" />}
+element={<ProblemPage />}
 />
 
 <Route path="*" element={<Navigate to="/" />} />

@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import axiosClient from "../utils/axiosClient";
 import { Send } from "lucide-react";
 import MessageRenderer from "./MessageRenderer";
+import StudyLanguage from "./StudyLanguage";
+import useStudyLanguage from "../hooks/useStudyLanguage";
 
 function ChatAi({ problem, editorCode }) {
 
@@ -18,6 +20,7 @@ text: "👋 Hi! I'm your HackOrbit coding assistant. Ask me anything about this 
 ]);
 
 const [loading, setLoading] = useState(false);
+const [replyLanguage, setReplyLanguage] = useStudyLanguage();
 
 const {
 register,
@@ -62,7 +65,8 @@ try {
     testCases: problem?.visibleTestCases,
     startCode: problem?.startCode,
     userCode: editorCode,
-    action: action
+    action: action,
+    replyLanguage
   }, { timeout: 40000 });
 
   const aiMessage = {
@@ -139,6 +143,8 @@ return ( <div className="flex flex-col h-screen max-h-[80vh] min-h-[500px]">
 
 
   {/* Quick Action Buttons */}
+
+  <div className="px-4"><StudyLanguage value={replyLanguage} onChange={setReplyLanguage} disabled={loading} /></div>
 
   <div className="px-4 pb-2 flex flex-wrap gap-2">
 

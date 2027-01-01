@@ -42,6 +42,7 @@ const submissionSchema = new Schema({
     type: Number,
     default: 0
   },
+  aiReview: { type: Schema.Types.Mixed, default: undefined },
   testCasesTotal: {  // Recommended addition
     type: Number,
     default: 0

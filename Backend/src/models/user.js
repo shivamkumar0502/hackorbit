@@ -37,8 +37,13 @@ const userSchema = new  mongoose.Schema({
         type:[{
             type:mongoose.Schema.Types.ObjectId,
             ref:'problem',
-        }],
-        unique:true
+        }]
+    },
+    savedProblems:{
+        type:[{
+            type:mongoose.Schema.Types.ObjectId,
+            ref:'problem',
+        }]
     },
     password:{
         type:String,
@@ -51,6 +56,8 @@ const userSchema = new  mongoose.Schema({
 userSchema.post('findOneAndDelete',async function (userInfo){
     if(userInfo){
         await mongoose.model('submission').deleteMany({userId:userInfo._id});
+        const {Member,Certificate}=require('./community');
+        await Promise.all([Member.deleteMany({userId:userInfo._id}),Certificate.deleteMany({userId:userInfo._id})]);
     }
 });
 

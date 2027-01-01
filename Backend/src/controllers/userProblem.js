@@ -60,6 +60,7 @@ const createProblem = async (req,res)=>{
         problemCreator: req.result._id
       });
 
+      forgetProblemList();
       res.status(201).send("Problem Saved Successfully");
     }
     catch(err){
@@ -124,7 +125,8 @@ try{
 
       }
 
-      await Problem.findByIdAndUpdate(id, {...req.body},{runValidators:true,new:true});
+      const newProblem = await Problem.findByIdAndUpdate(id, {...req.body},{runValidators:true,new:true});
+      forgetProblemList();
       res.status(200).send(newProblem);
 }
 catch(err){
@@ -144,7 +146,8 @@ const deleteproblem =async(req,res)=>{
    if(!deletedproblem)
     return res.status(404).send("Problem is Missing");
 
-    res.status(200).send(successsfullyDeletd);
+    forgetProblemList();
+    res.status(200).send('Problem deleted successfully');
   }
   catch(err){
     res.status(500).send("Error: " +err);
@@ -165,12 +168,14 @@ const getProblemById = async(req,res)=>{
    
    if(!getProblem)
     return res.status(404).send("Problem is Missing");
+    // Guests can read the statement. Solutions and the editorial video need an account.
+    if(!req.result){delete getProblem.referenceSolution;delete getProblem.solutionSteps;}
     if(getProblem.functionMode) {
       const {formatExample,describeFunction}=require('../data/functionPrograms');
       getProblem.functionDescription=describeFunction(getProblem.methodName,getProblem.description);
       getProblem.visibleTestCases=getProblem.visibleTestCases.map(test=>({...test,displayInput:formatExample(getProblem.methodName,test.input)}));
     }
-    const videos = await solutionVideo.findOne({problemId:id}).sort({createdAt:-1});
+    const videos = req.result ? await solutionVideo.findOne({problemId:id}).sort({createdAt:-1}) : null;
 
     if(videos){
       getProblem.secureUrl=videos.secureUrl;
@@ -226,14 +231,20 @@ const getProblemById = async(req,res)=>{
 // };
 
 
+// The list is public, so repeated requests share one database read.
+let problemList = null;
+const forgetProblemList = () => { problemList = null; };
 const getAllProblem = async (req, res) => {
   try {
+    if (problemList && Date.now() - problemList.at < 30000) return res.json(problemList.items);
     const [problems, counts] = await Promise.all([
       Problem.find({}).select('_id title difficulty tags companies').lean(),
       Submission.aggregate([{ $match: { status: { $in: ['accepted', 'wrong', 'error'] } } }, { $group: { _id: '$problemId', total: { $sum: 1 }, accepted: { $sum: { $cond: [{ $eq: ['$status', 'accepted'] }, 1, 0] } } } }]),
     ]);
     const lookup = new Map(counts.map(row => [String(row._id), row]));
-    res.json(problems.map(problem => ({ ...problem, totalSubmissions: lookup.get(String(problem._id))?.total || 0, acceptedSubmissions: lookup.get(String(problem._id))?.accepted || 0 })));
+    const items = problems.map(problem => ({ ...problem, totalSubmissions: lookup.get(String(problem._id))?.total || 0, acceptedSubmissions: lookup.get(String(problem._id))?.accepted || 0 }));
+    problemList = { at: Date.now(), items };
+    res.json(items);
   } catch { res.status(500).json({ message: 'Unable to load problems.' }); }
 };
 const solvedAllProblembyUser = async (req, res) => {
@@ -276,7 +287,31 @@ const submittedProblem = async (req, res) => {
   }
 };
 
+const validIds = ids => [...new Set(ids.filter(id => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id)))];
+const getSavedProblems = (req, res) => res.json((req.result.savedProblems || []).map(String));
+const saveProblem = async (req, res) => {
+  try {
+    const [id] = validIds([req.params.id]);
+    if (!id || typeof req.body?.saved !== 'boolean') return res.status(400).json({ message: 'Choose a problem to save.' });
+    if (req.body.saved && !await Problem.exists({ _id: id })) return res.status(404).json({ message: 'Problem not found.' });
+    await User.updateOne({ _id: req.result._id }, req.body.saved ? { $addToSet: { savedProblems: id } } : { $pull: { savedProblems: id } });
+    res.json({ saved: req.body.saved });
+  } catch { res.status(500).json({ message: 'Unable to update saved problems.' }); }
+};
+// Moves problems saved by the older browser-only version into the account.
+const importSavedProblems = async (req, res) => {
+  try {
+    if (!Array.isArray(req.body?.ids) || req.body.ids.length > 1000) return res.status(400).json({ message: 'Invalid saved problems.' });
+    const existing = await Problem.find({ _id: { $in: validIds(req.body.ids) } }).select('_id').lean();
+    const user = await User.findByIdAndUpdate(req.result._id, { $addToSet: { savedProblems: { $each: existing.map(item => item._id) } } }, { new: true }).select('savedProblems').lean();
+    res.json((user?.savedProblems || []).map(String));
+  } catch { res.status(500).json({ message: 'Unable to import saved problems.' }); }
+};
+
 module.exports = {
+  getSavedProblems,
+  saveProblem,
+  importSavedProblems,
   createProblem,
   updateProblem,
   deleteproblem,

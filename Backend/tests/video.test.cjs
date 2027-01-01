@@ -19,5 +19,6 @@ test('problem editorial response includes the latest video on a plain JSON objec
  let usedLean=false;const initial=Module._load;
  Module._load=function(id,parent,...args){if(parent?.filename.endsWith('/controllers/userProblem.js')){if(id==='../models/problem')return {findById:()=>({select:()=>({lean:async()=>{usedLean=true;return {_id:'problem',title:'A problem'};}})})};if(id==='../models/solutionVideo')return {findOne:()=>({sort:async()=>({secureUrl:'https://cdn.example/latest.mp4',thumbnailUrl:'https://cdn.example/poster.jpg',duration:12})})};}return initial.call(this,id,parent,...args);};
  const {getProblemById}=require('../src/controllers/userProblem');Module._load=initial;
- const response={status(n){this.statusCode=n;return this;},send(data){this.data=data;return this;}};await getProblemById({params:{id:'a'.repeat(24)}},response);assert.equal(usedLean,true);assert.equal(response.data.secureUrl,'https://cdn.example/latest.mp4');
+ const response={status(n){this.statusCode=n;return this;},send(data){this.data=data;return this;}};await getProblemById({params:{id:'a'.repeat(24)},result:{_id:'member'}},response);assert.equal(usedLean,true);assert.equal(response.data.secureUrl,'https://cdn.example/latest.mp4');
+ await getProblemById({params:{id:'a'.repeat(24)}},response);assert.equal(response.data.title,'A problem');assert.equal(response.data.secureUrl,undefined);
 });

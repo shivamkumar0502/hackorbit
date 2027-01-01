@@ -2,7 +2,7 @@ const express = require('express');
 
 const problemRouter =  express.Router();
 const adminMiddleware = require("../middleware/adminMiddleware");
-const {createProblem,updateProblem,deleteproblem,getProblemById,getAllProblem,solvedAllProblembyUser,submittedProblem} = require("../controllers/userProblem");
+const {createProblem,updateProblem,deleteproblem,getProblemById,getAllProblem,solvedAllProblembyUser,submittedProblem,getSavedProblems,saveProblem,importSavedProblems} = require("../controllers/userProblem");
 const userMiddleware = require("../middleware/userMiddleware");
 
 
@@ -14,8 +14,13 @@ problemRouter.put("/update/:id",adminMiddleware, updateProblem);
 problemRouter.delete("/delete/:id",adminMiddleware, deleteproblem);
 
 
-problemRouter.get("/problemById/:id",userMiddleware,getProblemById);
-problemRouter.get("/getAllProblem",userMiddleware, getAllProblem);
+// Public: guests can browse and read problems. Running and submitting code still needs an account.
+const optionalUser = require("../middleware/optionalUser");
+problemRouter.get("/problemById/:id",optionalUser,getProblemById);
+problemRouter.get("/getAllProblem", getAllProblem);
+problemRouter.get("/saved",userMiddleware,getSavedProblems);
+problemRouter.post("/saved/import",userMiddleware,importSavedProblems);
+problemRouter.put("/saved/:id",userMiddleware,saveProblem);
 problemRouter.get("/problemSolvedByUser",userMiddleware, solvedAllProblembyUser);
 // problemRouter.get("submittedProblem/:pid",userMiddleware,submittedProblem)
 problemRouter.get("/submittedProblem/:pid", userMiddleware, submittedProblem);
