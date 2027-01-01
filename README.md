@@ -119,3 +119,10 @@ The Razorpay webhook is `https://hackorbit-9izw.onrender.com/api/billing/webhook
 - Resume interviews send the resume text to Google Gemini. HackOrbit does not store the file or its text. AI interviews are limited to `INTERVIEW_DAILY_LIMIT` a day.
 - Company assessments use original problems on topics from the company sheets; they are not real company questions.
 - `/classes`: students join with a code and can leave. Teachers see first name, solved count, attempts, last active time and weak topics, not email or code.
+
+### Aptitude, GATE and video solutions
+
+- `/aptitude` has quantitative, reasoning and verbal questions and a 30-question, 30-minute mock. `/gate` has ten subjects and a 25-question, 70-minute mini mock (the real paper has 65 questions in 3 hours). A wrong GATE single-choice answer loses one third of its marks.
+- Built-in questions are original and live in `Backend/src/data/aptitudeBank.js` and `gateBank.js`. Most numerical answers are calculated by code in those files and `gateSolvers.js`. Administrators add more from `/admin/questions`, without a deploy.
+- Mock answers are saved while the member works. The server decides when time is over and keeps a copy of the questions, so editing the bank does not change old results.
+- `/admin/video` accepts a YouTube link for each problem and gives a Hinglish recording script made from the problem's authored notes. `/videos` lists the linked videos for everyone. The YouTube player loads only after a click.

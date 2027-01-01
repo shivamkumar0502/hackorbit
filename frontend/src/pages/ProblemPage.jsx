@@ -8,7 +8,7 @@ import axiosClient from '../utils/axiosClient';
 import SubmissionHistory from '../components/SubmissionHistory';
 import ChatAi from '../components/ChatAi';
 import RevisionEditor from '../components/RevisionEditor';
-import Editorial from '../components/Editorial';
+import ProblemVideo from '../components/ProblemVideo';
 import ProblemSolutions from '../components/ProblemSolutions';
 import CommunitySolutions from '../components/CommunitySolutions';
 import ProblemHints from '../components/ProblemHints';
@@ -123,7 +123,7 @@ export default function ProblemPage() {
         <div className="statement-content">
           {tab === 'description' && <><h1>{problem.title}</h1><div className="problem-meta"><span className={`difficulty ${problem.difficulty?.toLowerCase()}`}>{problem.difficulty}</span>{(Array.isArray(problem.tags) ? problem.tags : [problem.tags]).filter(Boolean).map(tag => <span key={tag}>{tag}</span>)}</div><div className="problem-description">{problem.functionDescription||problem.description}</div>{problem.functionMode&&<div className="solution-contract"><b>Function to implement: {problem.methodName}</b><p>Write only the Solution class. Return the result; input/output is handled for you.</p><code>{problem.functionSignature}</code></div>}{cases.map((item, i) => <article className="example" key={i}><h3>Example {i + 1}</h3><div><p><b>Input: </b><code>{item.displayInput||item.input}</code></p><p><b>Output: </b><code>{item.output}</code></p>{item.explanation && <p><b>Explanation: </b>{item.explanation}</p>}</div></article>)}</>}
           {!userId && tab !== 'description' && <LoginPrompt title="Free with an account">Log in to see hints, solutions, discussions and the AI assistant. Your code on this page is kept.</LoginPrompt>}
-          {userId && <>{tab === 'editorial' && <Editorial secureUrl={problem.secureUrl} thumbnailUrl={problem.thumbnailUrl} duration={problem.duration} />}
+          {userId && <>{tab === 'editorial' && <ProblemVideo problem={problem} openHints={() => setTab('hints')} />}
           {tab === 'solutions' && <ProblemSolutions key={problemId} problem={problem}/>}
           {tab === 'community' && <CommunitySolutions key={`${problemId}-${historyVersion}`} problemId={problemId} />}
           {tab === 'submissions' && <SubmissionHistory key={historyVersion} problemId={problemId} />}

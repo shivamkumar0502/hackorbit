@@ -137,6 +137,7 @@ function Admin() {
       color: 'bg-red-500 hover:bg-red-600',
       route: '/admin/delete'
     },
+    {id:'questions',title:'Exam questions',description:'Add aptitude and GATE questions',icon:Plus,color:'bg-blue-500 hover:bg-blue-600',route:'/admin/questions'},
     {
       id: 'video',
       title: 'Video Problem',
