@@ -1,4 +1,6 @@
+const hard=Object.fromEntries(require('./hardSpecs').map(s=>[s.key,s.statement]));
 module.exports={
+ ...hard,
  'second-distinct':'Given nums, return the second largest distinct value as a string. Return "NONE" when fewer than two distinct values exist. Repeated copies of the maximum do not count as a second value.',
  'move-zeros':'Given nums, move all zeroes to the end while preserving the relative order of nonzero elements. Return the resulting array.',
  equilibrium:'Given nums, return the smallest index whose left sum equals its right sum. Exclude nums[index] from both sums. Return -1 if no such index exists.',

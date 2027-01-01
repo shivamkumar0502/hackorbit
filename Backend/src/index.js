@@ -68,6 +68,8 @@ app.use('/api/peer', require('./routes/peer'));
 app.use('/api/features',require('./routes/platformFeatures'));
 app.use('/api/peer-media',require('./routes/peerMedia'));
 app.use('/api/events', require('./routes/events'));
+app.use('/api/community', require('./routes/community'));
+app.get('/api/sitemap.xml', require('./controllers/sitemap'));
 app.use("/uploads", express.static("uploads"));
 
 
@@ -89,6 +91,8 @@ const InitalizeConnection = async ()=>{
     try{
         await main();
         console.log("DB Connected");
+        // Older versions declared problemSolved unique, which stops a second user from solving the same problem.
+        await require('./models/user').collection.dropIndex('problemSolved_1').catch(() => {});
         try {
             const library = await require('./services/installPracticeProblems')();
             console.log('Practice library', library);

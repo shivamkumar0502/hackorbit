@@ -3,6 +3,7 @@ const auth = require('../middleware/userMiddleware');
 const controller = require('../controllers/interviewController');
 router.use(auth);
 router.get('/options', controller.options);
+router.get('/weakness', controller.getWeakness);
 router.get('/sessions', controller.listSessions);
 router.post('/generate', controller.generateInterview);
 router.post('/evaluate', controller.evaluateAnswer);

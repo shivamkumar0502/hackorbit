@@ -2,6 +2,7 @@ const contracts = require('./functionContracts');
 const cppTypes={I:'int',L:'long long',S:'string',A:'vector<int>',M:'vector<vector<int>>',W:'vector<string>',V:'vector<long long>'};
 const javaTypes={I:'int',L:'long',S:'String',A:'int[]',M:'int[][]',W:'String[]',V:'long[]'};
 const javascript={
+ ...Object.fromEntries(require('./hardSpecs').map(s=>[s.key,s.js])),
  'second-distinct':`const values = [...new Set(nums)].sort((a,b) => b-a);\nreturn values.length < 2 ? 'NONE' : String(values[1]);`,
  'move-zeros':`let write = 0;\nfor (const value of nums) if (value !== 0) nums[write++] = value;\nwhile (write < nums.length) nums[write++] = 0;\nreturn nums;`,
  equilibrium:`let right = nums.reduce((sum,value) => sum+value,0), left = 0;\nfor (let i=0; i<nums.length; ++i) { right-=nums[i]; if(left===right) return i; left+=nums[i]; }\nreturn -1;`,
@@ -153,19 +154,19 @@ const byKey=new Map(contracts.map(s=>[s.key,s]));
 function describeFunction(method,legacy) {
  const spec=contracts.find(s=>methodName(s.key)===method), statement=spec&&require('./functionStatements')[spec.key];
  if(!statement)return legacy;
- const text=legacy.split('\n\nInput tokens')[0], constraints=text.match(/(?:[01] <=|Length <=|Each length <=)[\s\S]*/);
+ const text=legacy.split('\n\nInput tokens')[0], constraints=text.match(/(?:[012] <=|Length <=|Each length <=)[\s\S]*/);
  return statement+(constraints?'\n\nConstraints:\n'+constraints[0]:'');
 }
 function enhance(problem){
- const key=problem.seedKey.replace('expanded-v2-',''),s=byKey.get(key);
+ const key=problem.seedKey.replace(/^(?:expanded-v2|hard-v1)-/,''),s=byKey.get(key);
  if(!s||!javascript[key])throw Error('Missing function contract: '+key);
  const labels={cpp:'C++',java:'Java',javascript:'JavaScript'};
  const drivers={};
  const referenceSolution=Object.entries(labels).map(([language,label])=>{
   const solutionCode=snippet(s,language,language==='javascript'?javascript[key]:s[language]);
   drivers[language]=driver(s,language);
-  const time=key==='subset-count'?(language==='java'?'O(n × 2^n)':'O(2^n)'):language==='javascript'&&key==='k-largest'?'O(n log n)':language==='javascript'&&key==='merge-sorted'?'O(total log total)':s.time;
-  const space=key==='subset-count'?(language==='java'?'O(1)':'O(n)'):language==='javascript'&&['window-max','k-largest'].includes(key)?'O(n)':language==='javascript'&&key==='merge-sorted'?'O(total)':s.space;
+  const time=key==='subset-count'?(language==='java'?'O(n × 2^n)':'O(2^n)'):language==='javascript'&&key==='k-largest'?'O(n log n)':language==='javascript'&&key==='merge-sorted'?'O(total log total)':s.variants?.[language]?.time||s.time;
+  const space=key==='subset-count'?(language==='java'?'O(1)':'O(n)'):language==='javascript'&&['window-max','k-largest'].includes(key)?'O(n)':language==='javascript'&&key==='merge-sorted'?'O(total)':s.variants?.[language]?.space||s.space;
   return {language:label,solutionCode,completeCode:drivers[language].replace('__HACKORBIT_SOLUTION__',()=>solutionCode),timeComplexity:time,spaceComplexity:space};
  });
  return {...problem,visibleTestCases:problem.visibleTestCases.map(test=>({...test,displayInput:formattedInput(s,test.input)})),codeVersion:3,functionMode:true,driverCode:drivers,functionSignature:s.params.map(([type,name])=>`${name}: ${javaTypes[type]}`).join(', '),functionReturn:javaTypes[s.ret],methodName:methodName(key),solutionSteps:key==='inversions'?['JavaScript counts cross-half inversions during merge sort. C++ and Java compress values to ranks and use a Fenwick tree.','Scan right to left and query counts of strictly smaller ranks; duplicates must not count as inversions.','Accumulate the pair count in a 64-bit integer (or JavaScript Number within the stated bounds).']:problem.hints,referenceSolution,startCode:Object.entries(labels).map(([language,label])=>({language:label,initialCode:empty(s,language)}))};

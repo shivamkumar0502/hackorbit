@@ -611,4 +611,5 @@ for(int mask=0;mask<(1<<nums.length);++mask) {
     if(sum==target) ++count;
 }
 return count;`, 'C++: O(2^n); Java: O(n × 2^n)','C++: O(n); Java: O(1)');
-module.exports=specs;
+// Later additions keep their contract, statement and solutions together in hardSpecs.js.
+module.exports=specs.concat(require('./hardSpecs'));

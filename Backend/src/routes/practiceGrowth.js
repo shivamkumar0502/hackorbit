@@ -28,7 +28,11 @@ router.get('/sheets',wrap(async(req,res)=>{
 router.get('/hints/:id',wrap(async(req,res)=>{
  if(!id(req.params.id))fail('Invalid problem ID.');const p=await Problem.findById(req.params.id).select('hints tags title seedKey').lean();if(!p)fail('Problem not found.',404);
  const authored=p.hints?.length?p.hints:require('../data/coreHints')[p.seedKey];
- res.json({hints:authored||['Trace the given examples and identify the exact condition the answer must satisfy.','Write a correct baseline first, then identify repeated work you could avoid.'],tailored:Boolean(authored)});
+ res.json({hints:authored||['Trace the given examples and identify the exact condition the answer must satisfy.','Write a correct baseline first, then identify repeated work you could avoid.'],tailored:Boolean(authored),hinglish:require('../data/hinglish')(p.seedKey)?.hints||null});
+}));
+router.get('/explain/:id',wrap(async(req,res)=>{
+ if(!id(req.params.id))fail('Invalid problem ID.');const p=await Problem.findById(req.params.id).select('seedKey').lean();if(!p)fail('Problem not found.',404);
+ res.json({hinglish:require('../data/hinglish')(p.seedKey)?.explanation||null});
 }));
 router.get('/discussion/:id',wrap(async(req,res)=>{
  if(!id(req.params.id)||req.query.parent&&!id(req.query.parent)||req.query.before&&!id(req.query.before))fail('Invalid discussion page.');

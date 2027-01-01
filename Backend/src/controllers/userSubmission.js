@@ -44,7 +44,7 @@ const execute = mode => async (req, res) => {
       if (summary.status === 'accepted') await User.updateOne({ _id: req.result._id }, { $addToSet: { problemSolved: problem._id } });
     }
     return res.status(200).json({ ...summary, accepted: summary.status === 'accepted', success: summary.status === 'accepted',
-      totalTestCases: cases.length, ...(mode === 'run' ? { testCases: results } : {}) });
+      totalTestCases: cases.length, ...(submission ? { submissionId: submission._id } : {}), ...(mode === 'run' ? { testCases: results } : {}) });
   } catch (error) {
     const message = error.statusCode ? error.message : 'Unable to execute code. Please retry.';
     if (submission) { submission.status = 'error'; submission.errorMessage = message; await submission.save().catch(() => {}); }
