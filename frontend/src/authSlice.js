@@ -138,22 +138,16 @@ const authSlice = createSlice({
         state.user = null;
       })
 
-      .addCase(checkAuth.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
+      // The check runs in the background on public pages. It must not lock the
+      // login form, or overwrite a login that finished while it was waiting.
       .addCase(checkAuth.fulfilled, (state, action) => {
         state.initialized = true;
-        state.loading = false;
+        if (state.isAuthenticated) return;
         state.isAuthenticated = !!action.payload;
-        state.user = action.payload;
+        state.user = action.payload || null;
       })
       .addCase(checkAuth.rejected, (state) => {
         state.initialized = true;
-        state.loading = false;
-        state.error = null;
-        state.isAuthenticated = false;
-        state.user = null;
       })
 
       .addCase(logoutUser.pending, (state) => {

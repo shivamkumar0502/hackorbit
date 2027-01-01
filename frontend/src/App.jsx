@@ -1,36 +1,69 @@
-import {Analytics,PublicProfileSettings,PublicProfile,QualityPanel,IntegrityReview} from './pages/ProgressTools';
-
+// Page styles share class names, so load them in one fixed order whatever page opens first.
+import './pages/Platform.css';
+import './pages/Workspace.css';
+import './pages/Learning.css';
+import './pages/Auth.css';
+import './components/Footer.css';
+import './pages/ProblemPage.css';
+import 'react-calendar-heatmap/dist/styles.css';
+import './pages/Profile.css';
+import './pages/Interview.css';
+import './pages/LandingPage.css';
+import './pages/Visualizer.css';
 import {Routes, Route ,Navigate, useLocation} from "react-router";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Homepage from "./pages/Homepage";
 import { useDispatch, useSelector } from 'react-redux';
 import { checkAuth } from "./authSlice";
-import { useEffect } from "react";
-import AdminPanel from "./components/AdminPanel";
-import ProblemPage from "./pages/ProblemPage";
-import Admin from "./pages/Admin";
-import AdminDelete from "./components/AdminDelete";
-import AdminVideo from "./components/AdminVideo";
-import AdminUpload from "./components/AdminUpload";
-import Profile from "./pages/Profile";
-import InterviewPage from "./pages/InterviewPage";
-import LiveInterview from "./pages/LiveInterview";
-import InterviewResult from "./pages/InterviewResult";
-import InterviewLobby from "./pages/InterviewLobby";
+import { lazy, Suspense, useEffect, useState } from "react";
 import LandingPage from "./pages/LandingPage";
 
-import Visualizer from './pages/Visualizer';
-import Dashboard from './pages/Dashboard';
-import Contest from './pages/Contest';
-import Learn from './pages/Learn';
-import Roadmap from './pages/Roadmap';
-import Revision from './pages/Revision';
-import Peer from './pages/Peer';
-import Events from './pages/Events';
-import Compiler from './pages/Compiler';
-import PracticePlan from './pages/PracticePlan';
-import CompanySheets from './pages/CompanySheets';
+// Each page is a separate chunk, so the first visit only downloads what it shows.
+const Login = lazy(() => import('./pages/Login'));
+const Signup = lazy(() => import('./pages/Signup'));
+const Homepage = lazy(() => import('./pages/Homepage'));
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
+const ProblemPage = lazy(() => import('./pages/ProblemPage'));
+const Admin = lazy(() => import('./pages/Admin'));
+const AdminDelete = lazy(() => import('./components/AdminDelete'));
+const AdminVideo = lazy(() => import('./components/AdminVideo'));
+const AdminUpload = lazy(() => import('./components/AdminUpload'));
+const Profile = lazy(() => import('./pages/Profile'));
+const InterviewPage = lazy(() => import('./pages/InterviewPage'));
+const LiveInterview = lazy(() => import('./pages/LiveInterview'));
+const InterviewResult = lazy(() => import('./pages/InterviewResult'));
+const InterviewLobby = lazy(() => import('./pages/InterviewLobby'));
+const Visualizer = lazy(() => import('./pages/Visualizer'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Contest = lazy(() => import('./pages/Contest'));
+const Learn = lazy(() => import('./pages/Learn'));
+const Roadmap = lazy(() => import('./pages/Roadmap'));
+const Revision = lazy(() => import('./pages/Revision'));
+const Peer = lazy(() => import('./pages/Peer'));
+const Events = lazy(() => import('./pages/Events'));
+const Compiler = lazy(() => import('./pages/Compiler'));
+const PracticePlan = lazy(() => import('./pages/PracticePlan'));
+const CompanySheets = lazy(() => import('./pages/CompanySheets'));
+const progressTool = name => lazy(() => import('./pages/ProgressTools').then(module => ({ default: module[name] })));
+const Analytics = progressTool('Analytics');
+const PublicProfileSettings = progressTool('PublicProfileSettings');
+const PublicProfile = progressTool('PublicProfile');
+const QualityPanel = progressTool('QualityPanel');
+const IntegrityReview = progressTool('IntegrityReview');
+
+// These pages do not need the session, so they render while the API is still waking up.
+const isPublicPage = path => /^\/(visualizer|login|signup)?\/?$/.test(path) || /^\/u\/[^/]+\/?$/.test(path);
+
+function PageLoader({ waking = false }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!waking) return;
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, [waking]);
+  return <div className="min-h-screen flex flex-col items-center justify-center gap-4" role="status">
+    <span className="loading loading-spinner loading-lg"></span>
+    {slow && <p>Waking up the server. This can take up to a minute.</p>}
+  </div>;
+}
 
 function App(){
   
@@ -45,14 +78,10 @@ function App(){
     dispatch(checkAuth());
   }, [dispatch]);
   
-  if (!initialized) {
-    return <div className="min-h-screen flex items-center justify-center">
-      <span className="loading loading-spinner loading-lg"></span>
-    </div>;
-  }
+  if (!initialized && !isPublicPage(location.pathname)) return <PageLoader waking />;
 
   return(
-  <>
+  <Suspense fallback={<PageLoader />}>
     <Routes>
 <Route path="/analytics" element={<Analytics/>}/>
 <Route path="/profile/share" element={<PublicProfileSettings/>}/>
@@ -130,7 +159,7 @@ isAuthenticated && user?.role === 'admin'
 />
 
 </Routes>
-  </>
+  </Suspense>
   )
 }
 

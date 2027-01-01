@@ -13,6 +13,12 @@ React coding practice and interview platform with a Node/Express API and MongoDB
 
 Set backend `FRONTEND_URL` to the exact frontend origin (comma-separated if multiple), `NODE_ENV=production`, and a strong `JWT_KEY`. For frontend and API on different sites, set `COOKIE_SAME_SITE=none`; both must use HTTPS. Browsers that block third-party cookies may require hosting the API under the frontend's site through a reverse proxy.
 
+### Frontend on Vercel, API on Render
+
+Import this repository in Vercel with **Root Directory** set to `frontend`. `frontend/vercel.json` holds the build settings, proxies `/api/*` to `https://YOUR-RENDER-SERVICE.onrender.com` and serves `index.html` for page routes. Leave `VITE_API_URL` unset in Vercel: the checked-in `/api` value keeps login cookies first-party, so `COOKIE_SAME_SITE=lax` works and CORS is not involved. Replace `YOUR-RENDER-SERVICE` in `frontend/vercel.json` with your Render service name before deploying, and check that `https://<service>.onrender.com/api/health` returns `{"status":"ok"}`.
+
+### Calling the API directly instead
+
 Set frontend build variable `VITE_API_URL=https://your-api-host/api`. The checked-in `/api` default requires a reverse proxy in production. Configure the frontend host to rewrite SPA routes to `index.html`. Rebuild from source; do not deploy the old checked-in `frontend/dist` output.
 
 MongoDB connectivity is required at startup. Logout revocations are stored as token hashes with TTL expiry in MongoDB; Redis is not required. Code execution additionally needs the Judge0 credentials used by `Backend/src/utils/problemUtility.js`; interview and AI integrations need their own provider configuration.
