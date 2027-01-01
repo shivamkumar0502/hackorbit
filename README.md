@@ -15,7 +15,7 @@ Set backend `FRONTEND_URL` to the exact frontend origin (comma-separated if mult
 
 ### Frontend on Vercel, API on Render
 
-Import this repository in Vercel with **Root Directory** set to `frontend`. `frontend/vercel.json` holds the build settings, proxies `/api/*` to `https://hackorbit-9izw.onrender.com` and serves `index.html` for page routes. Leave `VITE_API_URL` unset in Vercel: the checked-in `/api` value keeps login cookies first-party, so `COOKIE_SAME_SITE=lax` works and CORS is not involved. If the Render URL changes, update it in `frontend/vercel.json`.
+Import this repository in Vercel with **Root Directory** set to `frontend`. `frontend/vercel.json` holds the build settings, proxies `/api/*` to `https://hackorbit-9izw.onrender.com` and serves `index.html` for page routes. Leave `VITE_API_URL` unset in Vercel: the checked-in `/api` value keeps login cookies first-party, so `COOKIE_SAME_SITE=lax` works and CORS is not involved. If the Render URL changes, update it in `frontend/vercel.json`. Page visits to the Render URL redirect to the Vercel site; if the site moves, set `SITE_URL` on Render (never to the Render URL itself).
 
 ### Calling the API directly instead
 
