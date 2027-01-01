@@ -6,6 +6,8 @@ router.get('/options', controller.options);
 router.get('/weakness', controller.getWeakness);
 router.get('/sessions', controller.listSessions);
 router.post('/generate', controller.generateInterview);
+const resumeUpload = require('multer')({ storage: require('multer').memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 6, fieldSize: 30000 } }).single('resume');
+router.post('/resume', (req, res) => resumeUpload(req, res, error => error ? res.status(400).json({ message: 'Upload one PDF under 2 MB, or paste the resume text.' }) : controller.generateFromResume(req, res)));
 router.post('/evaluate', controller.evaluateAnswer);
 router.post('/report', controller.generateInterviewReport);
 router.get('/sessions/:id', controller.getSession);

@@ -20,6 +20,9 @@ const userMiddleware = async (req,res,next)=>{
 
         const result = await User.findById(_id);
 
+        if(result && require('../utils/session').isStale(payload,result))
+            throw new Error('Session ended');
+
         if(!result){
             throw new Error("User Doesn't Exist");
         }

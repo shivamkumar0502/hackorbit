@@ -39,6 +39,10 @@ const userSchema = new  mongoose.Schema({
             ref:'problem',
         }]
     },
+    googleId:{ type:String, unique:true, sparse:true },
+    emailVerified:{ type:Boolean, default:false },
+    sessionsValidFrom:Date,
+    premiumUntil:Date,
     savedProblems:{
         type:[{
             type:mongoose.Schema.Types.ObjectId,
@@ -58,6 +62,8 @@ userSchema.post('findOneAndDelete',async function (userInfo){
         await mongoose.model('submission').deleteMany({userId:userInfo._id});
         const {Member,Certificate}=require('./community');
         await Promise.all([Member.deleteMany({userId:userInfo._id}),Certificate.deleteMany({userId:userInfo._id})]);
+        const e=require('./engagement'),userId=userInfo._id,classes=await e.Classroom.find({teacher:userId}).distinct('_id');
+        await Promise.all([e.PushSubscription.deleteMany({userId}),e.Duel.deleteMany({$or:[{host:userId},{guest:userId}]}),e.CommunitySolution.deleteMany({author:userId}),e.CommunitySolution.updateMany({votes:userId},{$pull:{votes:userId}}),e.SqlSolve.deleteMany({userId}),e.QuizScore.deleteMany({userId}),e.Student.deleteMany({$or:[{userId},{classId:{$in:classes}}]}),e.Classroom.deleteMany({teacher:userId}),require('./account').PasswordReset.deleteMany({userId})]);
     }
 });
 

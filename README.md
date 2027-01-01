@@ -56,7 +56,7 @@ New collections and indexes are defined in `Backend/src/models/growth.js`; no ad
 
 ### Core problem library, authentication theme and editorial videos
 
-The login/signup pages use the same charcoal surface, orange accent and blue action palette as the landing page. Email/password is the supported sign-in flow; the previously inert Google button has been removed. Auth errors appear in the form and invite destinations survive switching between login and signup.
+The login/signup pages use the same charcoal surface, orange accent and blue action palette as the landing page. Email/password always works; Google login appears when it is configured (see below). Auth errors appear in the form and invite destinations survive switching between login and signup.
 
 Eight original core problems cover arrays, graph traversal/shortest paths, and dynamic programming. Each includes a whitespace-based input/output contract, examples, hidden edge cases, and JavaScript/C++/Java starter and reference programs. Tests execute every JavaScript and C++ reference against all included cases. Java source is supplied but was not locally compiled in this environment. On the first deployment, the installer adds missing core problems under an existing administrator, records completion and preserves subsequent edits/deletions across restarts. No administrator means installation is skipped. Admins can explicitly restore missing core items from the video manager's Install core practice problems action; existing items are never overwritten. Installation errors are logged without stopping the application.
 
@@ -98,3 +98,24 @@ The default uses public STUN for direct connectivity. Restricted networks requir
 - Hints and explanations have authored Hinglish versions in `Backend/src/data/hinglish.js`. The AI assistant can also reply in Hinglish.
 - `hard-problems-v1` adds 12 hard problems. `extra-hidden-tests-v1` adds four hidden tests to most seed problems, skipping any whose statement was edited. Regenerate them with `node Backend/scripts/generateHiddenTests.js`.
 - Run the full HTTP flow against a disposable database with `TEST_MONGO_URL=mongodb://127.0.0.1:27017/hackorbit_test npm test --prefix Backend`.
+
+### Accounts, daily return, placement practice and premium
+
+These features need settings in the Render environment. Without them the rest of the site works and the feature stays off.
+
+| Feature | Variables |
+| --- | --- |
+| Password reset email | `EMAIL_FROM` and `BREVO_API_KEY` or `RESEND_API_KEY` |
+| Google login | `GOOGLE_CLIENT_ID`; add the Vercel URL to the client's Authorised JavaScript origins |
+| Premium | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `PREMIUM_PRICE_INR` |
+
+The Razorpay webhook is `https://hackorbit-9izw.onrender.com/api/billing/webhook` with the `payment.captured` event. Premium lasts 30 days per payment and does not renew. Start with Razorpay test keys.
+
+- Logins last `SESSION_DAYS` (7). Changing or resetting a password signs out the other devices. Eight failed logins for an email from one address, or 30 from anywhere, block that email for up to 15 minutes.
+- Python works in every installed problem through `Backend/src/data/pythonDriver.js`. Official solutions remain JavaScript, C++ and Java.
+- The site can be installed as an app. Streak reminders use web push; the keys are created in MongoDB on first use. `.github/workflows/daily-reminder.yml` wakes the API at about 7:10 PM India time. GitHub can delay scheduled runs and pauses them after 60 days without repository activity.
+- `/challenge`: two players, one problem, earliest accepted submission wins. Community solutions can be shared only after solving the problem.
+- `/sql` runs queries with SQLite in a separate worker with time and memory limits. `/quiz` covers operating systems, DBMS, networks and OOP.
+- Resume interviews send the resume text to Google Gemini. HackOrbit does not store the file or its text. AI interviews are limited to `INTERVIEW_DAILY_LIMIT` a day.
+- Company assessments use original problems on topics from the company sheets; they are not real company questions.
+- `/classes`: students join with a code and can leave. Teachers see first name, solved count, attempts, last active time and weak topics, not email or code.

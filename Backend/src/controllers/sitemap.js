@@ -1,5 +1,5 @@
 const Problem=require('../models/problem');
-const site=()=>(process.env.SITE_URL||'https://hackorbit-nine.vercel.app').replace(/\/+$/,'');
+const site=require('../utils/site');
 module.exports=async(req,res)=>{
  try{
   const problems=await Problem.find({}).select('_id').lean(),paths=['/','/practice','/visualizer',...problems.map(p=>`/problem/${p._id}`)];

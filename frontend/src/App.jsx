@@ -42,6 +42,13 @@ const Peer = lazy(() => import('./pages/Peer'));
 const Events = lazy(() => import('./pages/Events'));
 const Compiler = lazy(() => import('./pages/Compiler'));
 const PracticePlan = lazy(() => import('./pages/PracticePlan'));
+const ForgotPassword = lazy(() => import('./pages/PasswordHelp').then(module => ({ default: module.ForgotPassword })));
+const ResetPassword = lazy(() => import('./pages/PasswordHelp').then(module => ({ default: module.ResetPassword })));
+const Duel = lazy(() => import('./pages/Duel'));
+const SqlPractice = lazy(() => import('./pages/SqlPractice'));
+const Quiz = lazy(() => import('./pages/Quiz'));
+const Classes = lazy(() => import('./pages/Classes'));
+const Premium = lazy(() => import('./pages/Premium'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const Certificate = lazy(() => import('./pages/Certificate'));
 const CompanySheets = lazy(() => import('./pages/CompanySheets'));
@@ -53,7 +60,7 @@ const QualityPanel = progressTool('QualityPanel');
 const IntegrityReview = progressTool('IntegrityReview');
 
 // These pages do not need the session, so they render while the API is still waking up.
-const isPublicPage = path => /^\/(visualizer|login|signup)?\/?$/.test(path) || /^\/(u|certificate)\/[^/]+\/?$/.test(path);
+const isPublicPage = path => /^\/(visualizer|login|signup|forgot-password|reset-password)?\/?$/.test(path) || /^\/(u|certificate)\/[^/]+\/?$/.test(path);
 
 function PageLoader({ waking = false }) {
   const [slow, setSlow] = useState(false);
@@ -107,6 +114,17 @@ function App(){
 <Route path="/peer/:invite" element={<Peer />} />
 <Route path="/events" element={<Events />} />
 <Route path="/leaderboard" element={<Leaderboard />} />
+<Route path="/forgot-password" element={<ForgotPassword />} />
+<Route path="/reset-password" element={<ResetPassword />} />
+<Route path="/challenge" element={<Duel />} />
+<Route path="/challenge/:invite" element={<Duel />} />
+<Route path="/sql" element={<SqlPractice />} />
+<Route path="/sql/:key" element={<SqlPractice />} />
+<Route path="/quiz" element={<Quiz />} />
+<Route path="/quiz/:subject" element={<Quiz />} />
+<Route path="/classes" element={<Classes />} />
+<Route path="/classes/:classId" element={<Classes />} />
+<Route path="/premium" element={<Premium />} />
 <Route path="/certificate/:code" element={<Certificate />} />
 <Route path="/events/:eventId" element={<Events />} />
 

@@ -13,6 +13,7 @@ const Session = {
 Module._load = function(id, parent, ...args) {
   if (parent?.filename.endsWith('/controllers/interviewController.js')) {
     if (id === '../models/interviewSession') return Session;
+    if (id === '../utils/aiLimit') return async () => true;
     if (id === '@google/genai') return { GoogleGenAI: class { models = { generateContent: async () => { aiCalls++; throw Object.assign(new Error('Provider unavailable'), { status: 403 }); } }; } };
   }
   if (parent?.filename.endsWith('/routes/interview.js') && id === '../middleware/userMiddleware') return (req, res, next) => { if (!req.headers['x-user']) return res.status(401).json({ message: 'Unauthorized' }); req.result = { _id: req.headers['x-user'] }; next(); };

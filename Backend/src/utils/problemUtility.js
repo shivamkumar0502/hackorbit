@@ -1,6 +1,6 @@
 const axios = require('axios');
 const { setTimeout: delay } = require('node:timers/promises');
-const getLanguageById = language => ({ 'c++': 54, cpp: 54, java: 62, javascript: 63 })[language?.toLowerCase()];
+const getLanguageById = language => ({ 'c++': 54, cpp: 54, java: 62, javascript: 63, python: 71 })[language?.toLowerCase()];
 const statusId = result => Number(result.status_id ?? result.status?.id);
 function providerError(error) {
   const status = error.response?.status;
