@@ -62,7 +62,7 @@ function PageLoader({ waking = false }) {
     const timer = setTimeout(() => setSlow(true), 4000);
     return () => clearTimeout(timer);
   }, [waking]);
-  return <div className="min-h-screen flex flex-col items-center justify-center gap-4" role="status">
+  return <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: '#171718', color: '#dedee3' }} role="status">
     <span className="loading loading-spinner loading-lg"></span>
     {slow && <p>Waking up the server. This can take up to a minute.</p>}
   </div>;
