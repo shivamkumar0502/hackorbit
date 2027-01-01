@@ -1,0 +1,12 @@
+import { useState } from 'react';
+import axiosClient from '../utils/axiosClient';
+// YouTube link and recording script for one problem in the video manager.
+export default function AdminYouTube({ problem, video, changed }) {
+  const [url, setUrl] = useState(''), [language, setLanguage] = useState(video?.language || 'hinglish'), [script, setScript] = useState(null), [busy, setBusy] = useState(false), [note, setNote] = useState('');
+  async function run(job) { setBusy(true); setNote(''); try { const message = await job(); if (message) setNote(message); } catch (err) { setNote(err.response?.data?.message || 'That did not work. Please retry.'); } finally { setBusy(false); } }
+  const path = `/problem-videos/${problem._id}`;
+  return <details className="admin-youtube"><summary>{video ? 'YouTube video added' : 'Add YouTube video or get a script'}</summary>
+    <form className="workspace-row" onSubmit={e => { e.preventDefault(); run(async () => { const { data } = await axiosClient.put(path, { url, language }); setUrl(''); changed(); return data.message; }); }}><input type="url" required aria-label="YouTube link" placeholder="https://youtu.be/…" value={url} onChange={e => setUrl(e.target.value)} /><select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value)}><option value="hinglish">Hinglish</option><option value="hindi">Hindi</option><option value="english">English</option></select><button className="hub-button primary" disabled={busy}>Save link</button>{video && <button type="button" className="hub-button secondary" disabled={busy} onClick={() => run(async () => { const { data } = await axiosClient.delete(path); changed(); return data.message; })}>Remove</button>}</form>
+    <button className="hub-button secondary" disabled={busy} onClick={() => run(async () => { setScript((await axiosClient.get(`/problem-videos/script/${problem._id}`)).data); })}>Hinglish script</button>
+    {script && <><p><b>Video title:</b> {script.videoTitle}</p>{!script.ready && <p>This problem has no Hinglish notes yet, so write the idea part yourself.</p>}<textarea rows={14} readOnly aria-label="Recording script" value={script.script} /><button className="hub-button secondary" onClick={() => navigator.clipboard.writeText(script.script).then(() => setNote('Script copied.'), () => setNote('Could not copy. Select the text and copy it.'))}>Copy script</button></>}<p role="status">{note}</p></details>;
+}

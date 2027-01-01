@@ -75,6 +75,8 @@ app.use('/api/duels', require('./routes/duels'));
 app.use('/api/solutions', require('./routes/solutions'));
 app.use('/api/sql', require('./routes/sql'));
 app.use('/api/quiz', require('./routes/quiz'));
+app.use('/api/exams', require('./routes/exams'));
+app.use('/api/problem-videos', require('./routes/problemVideos'));
 app.use('/api/classrooms', require('./routes/classrooms'));
 app.use('/api/billing', require('./routes/billing'));
 app.get('/api/sitemap.xml', require('./controllers/sitemap'));

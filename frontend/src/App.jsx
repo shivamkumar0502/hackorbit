@@ -46,6 +46,10 @@ const ForgotPassword = lazy(() => import('./pages/PasswordHelp').then(module => 
 const ResetPassword = lazy(() => import('./pages/PasswordHelp').then(module => ({ default: module.ResetPassword })));
 const Duel = lazy(() => import('./pages/Duel'));
 const SqlPractice = lazy(() => import('./pages/SqlPractice'));
+const Exam = lazy(() => import('./pages/Exam'));
+const MockTest = lazy(() => import('./pages/MockTest'));
+const Videos = lazy(() => import('./pages/Videos'));
+const AdminQuestions = lazy(() => import('./components/AdminQuestions'));
 const Quiz = lazy(() => import('./pages/Quiz'));
 const Classes = lazy(() => import('./pages/Classes'));
 const Premium = lazy(() => import('./pages/Premium'));
@@ -120,6 +124,12 @@ function App(){
 <Route path="/challenge/:invite" element={<Duel />} />
 <Route path="/sql" element={<SqlPractice />} />
 <Route path="/sql/:key" element={<SqlPractice />} />
+<Route path="/aptitude" element={<Exam key="aptitude" exam="aptitude" />} />
+<Route path="/aptitude/:topic" element={<Exam key="aptitude" exam="aptitude" />} />
+<Route path="/gate" element={<Exam key="gate" exam="gate" />} />
+<Route path="/gate/:topic" element={<Exam key="gate" exam="gate" />} />
+<Route path="/mock/:mockId" element={<MockTest />} />
+<Route path="/videos" element={<Videos />} />
 <Route path="/quiz" element={<Quiz />} />
 <Route path="/quiz/:subject" element={<Quiz />} />
 <Route path="/classes" element={<Classes />} />
@@ -169,6 +179,7 @@ element={<ProblemPage />}
 
 <Route path="/admin/delete" element={isAuthenticated && user?.role === 'admin' ? <AdminDelete /> : <Navigate to="/" />} />
 
+<Route path="/admin/questions" element={isAuthenticated && user?.role === 'admin' ? <AdminQuestions /> : <Navigate to="/" />} />
 <Route path="/admin/video" element={isAuthenticated && user?.role === 'admin' ? <AdminVideo /> : <Navigate to="/" />} />
 
 <Route 
