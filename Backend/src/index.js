@@ -72,12 +72,18 @@ app.use("/uploads", express.static("uploads"));
 
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
-const frontendDir = path.resolve(__dirname, '../../frontend/dist');
-app.use(express.static(frontendDir));
-app.get('/{*path}', (req, res, next) => {
-    if (req.path.startsWith('/api/')) return res.status(404).json({ message: 'Route not found' });
-    res.sendFile(path.join(frontendDir, 'index.html'));
-});
+app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
+
+// On Render the website lives on Vercel, so page visits are sent there.
+// Elsewhere (for example a local production run) Express still serves the build.
+const siteUrl = process.env.SITE_URL || (process.env.RENDER ? 'https://hackorbit-nine.vercel.app' : '');
+if (siteUrl) {
+    app.get('/{*path}', (req, res) => res.redirect(302, siteUrl.replace(/\/+$/, '') + req.originalUrl));
+} else {
+    const frontendDir = path.resolve(__dirname, '../../frontend/dist');
+    app.use(express.static(frontendDir));
+    app.get('/{*path}', (req, res) => res.sendFile(path.join(frontendDir, 'index.html')));
+}
 
 const InitalizeConnection = async ()=>{
     try{
