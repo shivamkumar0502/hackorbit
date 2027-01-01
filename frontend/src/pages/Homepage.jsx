@@ -13,7 +13,7 @@ const PAGE_SIZE = 10;
 
 export default function Homepage() {
   const user = useSelector(state => state.auth.user), navigate = useNavigate();
-  usePageTitle('Practice coding problems', 'Solve original DSA problems in JavaScript, C++ and Java with hints, solutions and instant test results.');
+  usePageTitle('Practice coding problems', 'Solve original DSA problems in JavaScript, Python, C++ and Java with hints, solutions and instant test results.');
   const [problems, setProblems] = useState([]), [solved, setSolved] = useState([]), [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true), [error, setError] = useState(''), [retry, setRetry] = useState(0);
   const [expandedTopics,setExpandedTopics]=useState(false);

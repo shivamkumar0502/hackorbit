@@ -64,6 +64,7 @@
 
 
 const authCookie = require('../utils/authCookie');
+const { startSession } = require('../utils/session');
 const tokenBlocklist = require("../utils/tokenBlocklist");
 const User =  require("../models/user")
 const validate = require('../utils/validator');
@@ -79,11 +80,8 @@ const register = async (req,res)=>{
       validate(req.body); 
       const {firstName, emailId, password}  = req.body;
 
-      req.body.password = await bcrypt.hash(password, 10);
-      req.body.role = 'user'
-    
-     const user =  await User.create(req.body);
-     const token =  jwt.sign({_id:user._id , emailId:emailId, role:'user'},process.env.JWT_KEY,{expiresIn: 60*60});
+      // Copy only the fields a visitor may set.
+      const user = await User.create({ firstName, emailId, password: await bcrypt.hash(password, 10), role: 'user' });
      const reply = {
         firstName: user.firstName,
         emailId: user.emailId,
@@ -91,7 +89,7 @@ const register = async (req,res)=>{
         role:user.role,
     }
     
-     res.cookie('token',token,{...authCookie(), maxAge: 60*60*1000});
+     startSession(res, user);
      res.status(201).json({
         user:reply,
         message:"Loggin Successfully"
@@ -130,8 +128,7 @@ const login = async (req,res)=>{
             role:user.role,
         }
 
-        const token =  jwt.sign({_id:user._id , emailId:emailId, role:user.role},process.env.JWT_KEY,{expiresIn: 60*60});
-        res.cookie('token',token,{...authCookie(), maxAge: 60*60*1000});
+        startSession(res, user);
         res.status(201).json({
             user:reply,
             message:"Loggin Successfully"
@@ -168,11 +165,8 @@ const adminRegister = async(req,res)=>{
       validate(req.body); 
       const {firstName, emailId, password}  = req.body;
 
-      req.body.password = await bcrypt.hash(password, 10);
-    
-     const user =  await User.create(req.body);
-     const token =  jwt.sign({_id:user._id , emailId:emailId, role:user.role},process.env.JWT_KEY,{expiresIn: 60*60});
-     res.cookie('token',token,{...authCookie(), maxAge: 60*60*1000});
+      // Create the account without replacing the administrator's own session.
+      await User.create({ firstName, emailId, password: await bcrypt.hash(password, 10), role: req.body.role === 'admin' ? 'admin' : 'user' });
      res.status(201).send("User Registered Successfully");
     }
     catch(err){

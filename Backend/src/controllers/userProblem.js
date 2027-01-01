@@ -175,6 +175,7 @@ const getProblemById = async(req,res)=>{
       getProblem.functionDescription=describeFunction(getProblem.methodName,getProblem.description);
       getProblem.visibleTestCases=getProblem.visibleTestCases.map(test=>({...test,displayInput:formatExample(getProblem.methodName,test.input)}));
     }
+    if(!getProblem.startCode?.some(item=>item.language?.toLowerCase()==='python'))getProblem.startCode=[...(getProblem.startCode||[]),require('../data/pythonDriver').startCode(getProblem)];
     const videos = req.result ? await solutionVideo.findOne({problemId:id}).sort({createdAt:-1}) : null;
 
     if(videos){

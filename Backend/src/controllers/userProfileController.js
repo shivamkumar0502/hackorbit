@@ -40,7 +40,8 @@ async function changePassword(req, res) {
     const { oldPassword, newPassword } = req.body;
     if (typeof oldPassword !== 'string' || typeof newPassword !== 'string' || !validator.isStrongPassword(newPassword)) return res.status(400).json({ message: 'Use at least 8 characters with uppercase, lowercase, a number and a symbol.' });
     if (!await bcrypt.compare(oldPassword, req.result.password)) return res.status(400).json({ message: 'Current password is incorrect.' });
-    await User.updateOne({ _id: req.result._id }, { $set: { password: await bcrypt.hash(newPassword, 10) } });
+    const user = await User.findByIdAndUpdate(req.result._id, { $set: { password: await bcrypt.hash(newPassword, 10), sessionsValidFrom: new Date() } }, { new: true });
+    require('../utils/session').startSession(res, user);
     res.json({ message: 'Password updated.' });
   } catch { res.status(500).json({ message: 'Unable to update password.' }); }
 }

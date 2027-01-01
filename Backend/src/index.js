@@ -37,7 +37,8 @@ app.use(cors({
 }));
 
 app.set('trust proxy', 1);
-app.use(express.json());
+// The payment webhook signature covers the exact bytes of the request.
+app.use(express.json({ verify: (req, res, buffer) => { if (req.originalUrl === '/api/billing/webhook') req.rawBody = buffer; } }));
 app.use(cookieParser());
 
 // Vercel proxies /api, so make sure no shared cache stores per-user responses.
@@ -69,6 +70,13 @@ app.use('/api/features',require('./routes/platformFeatures'));
 app.use('/api/peer-media',require('./routes/peerMedia'));
 app.use('/api/events', require('./routes/events'));
 app.use('/api/community', require('./routes/community'));
+app.use('/api/reminders', require('./routes/reminders'));
+app.use('/api/duels', require('./routes/duels'));
+app.use('/api/solutions', require('./routes/solutions'));
+app.use('/api/sql', require('./routes/sql'));
+app.use('/api/quiz', require('./routes/quiz'));
+app.use('/api/classrooms', require('./routes/classrooms'));
+app.use('/api/billing', require('./routes/billing'));
 app.get('/api/sitemap.xml', require('./controllers/sitemap'));
 app.use("/uploads", express.static("uploads"));
 

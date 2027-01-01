@@ -5,7 +5,7 @@ import axiosClient from '../utils/axiosClient';
 export default function SubmissionHistory({problemId}){
  const [submissions,setSubmissions]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[selected,setSelected]=useState(null),[left,setLeft]=useState(''),[right,setRight]=useState(''),[compare,setCompare]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{const c=new AbortController();axiosClient.get(`/problem/submittedProblem/${problemId}`,{signal:c.signal}).then(({data})=>{setSubmissions(data);setLeft(data[1]?._id||data[0]?._id||'');setRight(data[0]?._id||'');setError('');}).catch(()=>{if(!c.signal.aborted)setError('Unable to load your submissions.');}).finally(()=>{if(!c.signal.aborted)setLoading(false);});return()=>c.abort();},[problemId,retry]);
- const a=submissions.find(s=>s._id===left),b=submissions.find(s=>s._id===right),lang=s=>({'c++':'cpp',JavaScript:'javascript',Java:'java'}[s?.language]||s?.language||'plaintext');
+ const a=submissions.find(s=>s._id===left),b=submissions.find(s=>s._id===right),lang=s=>({'c++':'cpp',JavaScript:'javascript',Java:'java',python:'python'}[s?.language]||s?.language||'plaintext');
  const label=(s,i)=>`#${i+1} · ${s.language} · ${s.status} · ${new Date(s.createdAt).toLocaleString()}`;
  if(loading)return <p role="status">Loading your submissions…</p>;
  if(error)return <p role="alert">{error} <button onClick={()=>{setLoading(true);setRetry(r=>r+1);}}>Retry</button></p>;

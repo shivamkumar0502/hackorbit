@@ -1,0 +1,64 @@
+// Original CS fundamentals questions. The correct option is written first; options are shuffled once, always the same way.
+const {createHash}=require('node:crypto');
+const raw={
+ os:['Operating Systems',[
+  ['What is the main difference between a process and a thread?','Threads of one process share its address space','A process always runs faster than a thread does','Threads cannot be scheduled by the kernel','A process can never have more than one thread','Threads share code, heap and open files. Each thread keeps its own stack and registers.'],
+  ['Which condition is NOT required for a deadlock?','Preemption of held resources','Mutual exclusion on the resources','Hold and wait by the processes','Circular wait among processes','Deadlock needs no preemption. If resources can be taken away, the cycle can be broken.'],
+  ['What happens on a page fault?','The OS loads the missing page and restarts the instruction','The process is always terminated at once','The CPU clears its whole cache','The page table is deleted and rebuilt','A page fault is normal in demand paging. Only an invalid access ends the process.'],
+  ['Which problem does paging remove?','External fragmentation','Internal fragmentation','Page faults','Thrashing','Any free frame can hold any page, so scattered free space is usable. The last page can still waste space inside.'],
+  ['What is thrashing?','Spending more time swapping pages than executing','Running two threads on one core','Overwriting the stack of another process','Repeatedly losing a mutex to other threads','It happens when working sets do not fit in memory. Reducing active processes helps.'],
+  ['Which scheduling algorithm can starve long jobs?','Shortest job first','Round robin','First come, first served','Lottery scheduling with equal tickets','New short jobs can keep arriving ahead of a long one. Aging is a common fix.'],
+  ['What does a very large time quantum turn round robin into?','First come, first served','Shortest remaining time first','Priority scheduling','Multilevel feedback queue','If every job finishes inside one quantum, jobs simply run in arrival order.'],
+  ['What does a binary semaphore lack that a mutex usually has?','Ownership by the locking thread','The ability to block a thread','An atomic update of its value','A queue of waiting threads','Any thread may signal a semaphore. A mutex should be unlocked by the thread that locked it.'],
+  ['What does fork() return in the child process?','0','The process ID of the child','The process ID of the parent','-1','The parent receives the child process ID, and the child receives 0. A negative value means failure.'],
+  ['What is a zombie process?','A finished process whose exit status has not been read','A process that is stuck in an endless loop','A process whose parent has already ended','A process that is waiting for disk input','It keeps only a process table entry until the parent calls wait().'],
+  ["What is Belady's anomaly?",'More frames causing more page faults','Fewer processes causing more deadlocks','A faster disk causing longer waits','A bigger cache causing slower hits','It can happen with FIFO replacement. LRU and optimal replacement do not show it.'],
+  ['What does the TLB store?','Recent virtual to physical page translations','Recently used blocks of files','Saved registers of waiting threads','A list of free memory frames','A TLB hit avoids reading the page table from memory.'],
+ ]],
+ dbms:['DBMS',[
+  ['Which property keeps committed data safe after a crash?','Durability','Isolation','Atomicity','Consistency','Databases usually achieve it by writing a log to disk before confirming the commit.'],
+  ['A table is in 1NF and has no partial dependency. Which normal form does it satisfy?','2NF','3NF','BCNF','4NF','2NF removes dependency on part of a key. 3NF also removes transitive dependency.'],
+  ['What is a transitive dependency?','A non-key column depending on another non-key column','A column depending on part of a composite key','A foreign key pointing to its own table','Two tables sharing the same primary key','For example student → department → building. 3NF moves the building to a department table.'],
+  ['Why do databases often use B+ trees for indexes?','Few disk reads and linked leaves for range scans','They need no extra storage at all','Lookups always take constant time','They never need balancing after inserts','High fan-out keeps the tree short, and linked leaves make ranges cheap.'],
+  ['Which query can a composite index on (city, age) NOT use well?','WHERE age = 20',"WHERE city = 'Patna'","WHERE city = 'Patna' AND age = 20","WHERE city = 'Patna' AND age > 20",'The index is sorted by city first, so a filter on age alone cannot jump to a range.'],
+  ['What is a dirty read?','Reading data another transaction has not committed','Reading the same row twice in one transaction','Reading a row after it was deleted','Reading from an index instead of the table','If that transaction rolls back, you used data that never existed. READ COMMITTED prevents it.'],
+  ['Which isolation level prevents phantom reads by the SQL standard?','Serializable','Read committed','Repeatable read','Read uncommitted','The result must be the same as running transactions one after another.'],
+  ['What is the difference between WHERE and HAVING?','WHERE filters rows, HAVING filters groups','WHERE runs after GROUP BY, HAVING before','HAVING works only on indexed columns','There is no difference in standard SQL','Aggregates such as COUNT(*) are available only after grouping.'],
+  ['What does NULL = NULL evaluate to in SQL?','Unknown','True','False','A syntax error','NULL means a missing value, so a comparison with it is unknown. Use IS NULL.'],
+  ['A table can have how many clustered indexes?','One','None','One per column','As many as needed','A clustered index decides the physical order of rows, and rows have only one order.'],
+  ['What does two-phase locking guarantee?','Conflict serializability','Freedom from deadlock','No lock waiting','Faster reads than no locking','Locks are only taken in the first phase and only released in the second. Deadlocks are still possible.'],
+  ['What does ON DELETE CASCADE do on a foreign key?','Deletes child rows when the parent row is deleted','Deletes the parent when a child is deleted','Stops the parent row from being deleted','Sets the parent key to NULL','It keeps references valid by removing dependent rows.'],
+ ]],
+ cn:['Computer Networks',[
+  ['At which layer do routers forward packets?','Network layer','Data link layer','Transport layer','Physical layer','Routers use IP addresses. Switches use MAC addresses at the data link layer.'],
+  ['What is the order of the TCP three-way handshake?','SYN, SYN-ACK, ACK','SYN, ACK, SYN-ACK','ACK, SYN, SYN-ACK','SYN-ACK, SYN, ACK','Both sides confirm that the other can send and receive.'],
+  ['Which use is the best fit for UDP?','A live voice call','A file download','An email delivery','A bank transfer page','A late voice packet is useless, so low delay matters more than resending.'],
+  ['How many usable host addresses does a /26 IPv4 network have?','62','64','30','126','A /26 leaves 6 host bits: 64 addresses minus the network and broadcast addresses.'],
+  ['What does ARP find?','The MAC address for a known IP address','The IP address for a domain name','The shortest route to a network','A free IP address for a new device','A host broadcasts the question inside its local network. DNS resolves names.'],
+  ['What is the purpose of TCP flow control?','To avoid overwhelming the receiver','To avoid overloading the network','To find the fastest route','To encrypt the data stream','The receiver advertises a window. Congestion control protects the network between the hosts.'],
+  ['Which status code means the client sent too many requests?','429','404','503','401','A server uses 429 for rate limiting, often with a Retry-After header.'],
+  ['What does TLS provide on top of TCP?','Encryption, integrity and server authentication','Faster routing between networks','Guaranteed bandwidth for a connection','Shorter IP headers','Certificates prove the server identity, and session keys protect the data.'],
+  ['What does DHCP assign?','IP configuration for a device','Domain names to servers','MAC addresses to network cards','Port numbers to applications','It usually gives an IP address, subnet mask, gateway and DNS server.'],
+  ['Why does a TCP endpoint stay in TIME_WAIT?','To handle delayed packets and a lost final ACK','To keep the connection ready for reuse','To wait for the application to read data','To measure the round-trip time','It prevents old packets from being accepted by a new connection with the same ports.'],
+  ['Which protocol lets routers inside one organization share link states?','OSPF','BGP','HTTP','SMTP','OSPF routers build a map and run a shortest-path algorithm. BGP connects different organizations.'],
+  ['What does NAT do?','Maps private addresses to a public address','Converts domain names to addresses','Detects errors in Ethernet frames','Splits large packets into fragments','Many home devices can share one public IPv4 address by using different ports.'],
+ ]],
+ oop:['OOP',[
+  ['What does encapsulation mean?','Keeping data and the code that controls it together','Creating many objects from a single class','Calling a parent method from a child','Writing two methods with the same name','Hiding the fields lets a class protect its own rules.'],
+  ['Which one is runtime polymorphism?','Method overriding','Method overloading','Operator precedence','Constructor overloading','The method is chosen from the actual object at run time. Overloading is resolved at compile time.'],
+  ['When is composition usually better than inheritance?','When the relationship is "has a"','When the relationship is "is a"','When a class has no fields','When every method is static','A car has an engine, but it is not an engine. Composition also allows swapping parts.'],
+  ['What is an abstract class allowed to have that makes it more than a contract?','Fields and implemented methods','Objects created with new','Only private methods','Several direct parent classes','It can share state and code with its children, but cannot be instantiated itself.'],
+  ['What does the Liskov substitution principle require?','A subclass must work wherever its parent is expected','A class must have only one parent','A class must expose all of its fields','A subclass must override every method','A Square that breaks code written for Rectangle violates it.'],
+  ['What problem does a virtual destructor solve in C++?','Incomplete cleanup when deleting through a base pointer','Slow creation of derived objects','Access to private members of a base class','Copying an object by value','Without it, deleting a derived object through a base pointer is undefined behavior.'],
+  ['What is the diamond problem?','Two inherited copies of one ancestor through multiple parents','A class that has too many constructors','Two interfaces that share a package','A loop between two objects','C++ solves it with virtual inheritance. Java avoids it by allowing one parent class.'],
+  ['What does the single responsibility principle say?','A class should have one reason to change','A class should have one method','A class should have one object','A class should have one field','Separate concerns such as billing and report printing change for different reasons.'],
+  ['What is a static method unable to use directly?','Instance fields of the class','Static fields of the class','Its own parameters','Local variables','It belongs to the class, so there is no this object.'],
+  ['What is a shallow copy?','A copy that still shares nested objects','A copy that duplicates every nested object','A copy with only the public methods','A copy made by a constructor with no arguments','Changing a shared nested object is visible through both copies.'],
+  ['Which pattern creates objects without naming the exact class?','Factory','Singleton','Observer','Adapter','Callers ask the factory and depend only on the common interface.'],
+  ['What does depending on an interface instead of a class give you?','You can change the implementation without changing callers','The program uses less memory','Methods run without being called','Private fields become visible','This is the dependency inversion idea, and it also makes testing easier.'],
+ ]],
+};
+module.exports=Object.fromEntries(Object.entries(raw).map(([key,[title,list]])=>[key,{title,questions:list.map(([prompt,...rest],i)=>{
+ const explanation=rest.pop(),id=`${key}-${i+1}`,options=rest.map(text=>[createHash('sha256').update(id+text).digest('hex'),text]).sort((a,b)=>a[0].localeCompare(b[0])).map(o=>o[1]);
+ return {id,prompt,options,answer:options.indexOf(rest[0]),explanation};
+})}]));

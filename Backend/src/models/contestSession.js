@@ -5,6 +5,7 @@ const schema = new mongoose.Schema({
   startedAt: { type: Date, required: true },
   endsAt: { type: Date, required: true },
   finishedAt: Date,
+  company: String,
   status: { type: String, enum: ['active', 'finished'], default: 'active' },
 }, { timestamps: true });
 schema.index({ userId: 1 }, { unique: true, partialFilterExpression: { status: 'active' } });

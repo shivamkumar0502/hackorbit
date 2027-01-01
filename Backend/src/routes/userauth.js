@@ -7,7 +7,12 @@ const adminMiddleware = require('../middleware/adminMiddleware');
 
 
 authRouter.post('/register',register);
-authRouter.post('/login',login);
+authRouter.post('/login',require('../utils/rateLimit').loginLimit,login);
+const account = require('../controllers/account');
+authRouter.get('/config',account.config);
+authRouter.post('/forgot-password',account.forgotPassword);
+authRouter.post('/reset-password',account.resetPassword);
+authRouter.post('/google',account.googleLogin);
 authRouter.post('/logout',userMiddleware,logout);
 authRouter.post('/admin/register',adminMiddleware ,adminRegister);
 authRouter.delete('/deleteProfile',userMiddleware,deleteProfile);

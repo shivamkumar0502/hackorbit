@@ -10,6 +10,7 @@ import ChatAi from '../components/ChatAi';
 import RevisionEditor from '../components/RevisionEditor';
 import Editorial from '../components/Editorial';
 import ProblemSolutions from '../components/ProblemSolutions';
+import CommunitySolutions from '../components/CommunitySolutions';
 import ProblemHints from '../components/ProblemHints';
 import ProblemDiscussion from '../components/ProblemDiscussion';
 import './ProblemPage.css';
@@ -20,7 +21,7 @@ import AiReview from '../components/AiReview';
 import LoginPrompt from '../components/LoginPrompt';
 import usePageTitle from '../hooks/usePageTitle';
 
-const languages = { javascript: 'JavaScript', java: 'Java', cpp: 'C++' };
+const languages = { javascript: 'JavaScript', java: 'Java', cpp: 'C++', python: 'Python' };
 const errorText = error => typeof error.response?.data === 'string' ? error.response.data : error.response?.data?.message || error.message;
 const starter = (problem, language) => problem.startCode?.find(item => item.language?.toLowerCase() === languages[language].toLowerCase())?.initialCode || '';
 
@@ -117,13 +118,14 @@ export default function ProblemPage() {
     {userId && <ContestSignals problemId={problemId}/>}<div className="workspace-panels">
       <section className="statement-panel workspace-card">
         <nav className="workspace-tabs" aria-label="Problem information">
-          {['description', 'editorial', 'solutions', 'submissions', 'assistant', 'hints', 'discussion', 'notes', 'report'].map(name => <button key={name} aria-pressed={tab === name} className={tab === name ? 'selected' : ''} onClick={() => setTab(name)}>{name}</button>)}
+          {['description', 'editorial', 'solutions', 'community', 'submissions', 'assistant', 'hints', 'discussion', 'notes', 'report'].map(name => <button key={name} aria-pressed={tab === name} className={tab === name ? 'selected' : ''} onClick={() => setTab(name)}>{name}</button>)}
         </nav>
         <div className="statement-content">
           {tab === 'description' && <><h1>{problem.title}</h1><div className="problem-meta"><span className={`difficulty ${problem.difficulty?.toLowerCase()}`}>{problem.difficulty}</span>{(Array.isArray(problem.tags) ? problem.tags : [problem.tags]).filter(Boolean).map(tag => <span key={tag}>{tag}</span>)}</div><div className="problem-description">{problem.functionDescription||problem.description}</div>{problem.functionMode&&<div className="solution-contract"><b>Function to implement: {problem.methodName}</b><p>Write only the Solution class. Return the result; input/output is handled for you.</p><code>{problem.functionSignature}</code></div>}{cases.map((item, i) => <article className="example" key={i}><h3>Example {i + 1}</h3><div><p><b>Input: </b><code>{item.displayInput||item.input}</code></p><p><b>Output: </b><code>{item.output}</code></p>{item.explanation && <p><b>Explanation: </b>{item.explanation}</p>}</div></article>)}</>}
           {!userId && tab !== 'description' && <LoginPrompt title="Free with an account">Log in to see hints, solutions, discussions and the AI assistant. Your code on this page is kept.</LoginPrompt>}
           {userId && <>{tab === 'editorial' && <Editorial secureUrl={problem.secureUrl} thumbnailUrl={problem.thumbnailUrl} duration={problem.duration} />}
           {tab === 'solutions' && <ProblemSolutions key={problemId} problem={problem}/>}
+          {tab === 'community' && <CommunitySolutions key={`${problemId}-${historyVersion}`} problemId={problemId} />}
           {tab === 'submissions' && <SubmissionHistory key={historyVersion} problemId={problemId} />}
           {tab === 'hints' && <ProblemHints key={problemId} problemId={problemId}/>}
           {tab === 'discussion' && <ProblemDiscussion key={problemId} problemId={problemId}/>}

@@ -38,6 +38,13 @@ export const loginUser = createAsyncThunk(
   }
 );
 
+const signInWith = (name, path) => createAsyncThunk(name, async (body, { rejectWithValue }) => {
+  try { return (await axiosClient.post(path, body)).data.user; }
+  catch (error) { return rejectWithValue({ message: error.response?.data?.message || 'Could not sign in. Please retry.' }); }
+});
+export const googleLogin = signInWith('auth/google', '/auth/google');
+export const finishReset = signInWith('auth/reset', '/auth/reset-password');
+
 export const checkAuth = createAsyncThunk(
   'auth/check',
   async (_, { rejectWithValue }) => {
@@ -101,9 +108,13 @@ const authSlice = createSlice({
     initialized: false,
     error: null
   },
-  reducers: {},
+  reducers: { clearAuthError: state => { state.error = null; } },
 
   extraReducers: (builder) => {
+    for (const thunk of [googleLogin, finishReset]) builder
+      .addCase(thunk.pending, state => { state.loading = true; state.error = null; })
+      .addCase(thunk.fulfilled, (state, action) => { state.loading = false; state.isAuthenticated = true; state.user = action.payload; })
+      .addCase(thunk.rejected, (state, action) => { state.loading = false; state.error = action.payload?.message || 'Could not sign in.'; });
     builder
 
       .addCase(registerUser.pending, (state) => {
@@ -196,4 +207,5 @@ const authSlice = createSlice({
   }
 });
 
+export const { clearAuthError } = authSlice.actions;
 export default authSlice.reducer;

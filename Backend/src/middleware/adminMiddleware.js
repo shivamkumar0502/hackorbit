@@ -44,6 +44,10 @@ const adminMiddleware = async (req, res, next) => {
       return res.status(401).json({ message: "User not found" });
     }
 
+    if (require('../utils/session').isStale(payload, user)) {
+      return res.status(401).json({ message: "Session ended" });
+    }
+
     const isBlocked = await tokenBlocklist.isBlocked(token);
     if (isBlocked) {
       return res.status(401).json({ message: "Token is blocked" });
