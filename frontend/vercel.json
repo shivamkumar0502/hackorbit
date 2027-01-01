@@ -6,6 +6,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://hackorbit-9izw.onrender.com/api/:path*" },
+    { "source": "/sitemap.xml", "destination": "https://hackorbit-9izw.onrender.com/api/sitemap.xml" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

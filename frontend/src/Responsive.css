@@ -136,3 +136,7 @@
  .auth-panel{padding:24px 20px}
  .orbit-footer{padding:28px 16px}
 }
+
+/* Let wide tables scroll inside the problem list instead of widening the page. */
+.practice-layout{min-width:0}.practice-layout>*{min-width:0;max-width:100%}
+@media(max-width:900px){.practice-layout{grid-template-columns:minmax(0,1fr)}}

@@ -86,3 +86,15 @@ Peer rooms record the latest 120 successful saved-code versions and control even
 Room members can explicitly start/join a WebRTC video call, mute audio, disable the camera, and share a screen. The host initiates negotiation. SDP/ICE messages are scoped to the room's host/candidate and expire after ten minutes; media is not recorded by the application. Closing/leaving the call or ending the interview stops local media tracks.
 
 The default uses public STUN for direct connectivity. Restricted networks require a TURN relay; optionally configure `TURN_URL`, `TURN_USERNAME` and `TURN_CREDENTIAL` in the service environment. Relay credentials are supplied only to authenticated room participants. Do not put production credentials in this repository. Verify two-device audio, video and screen sharing on the intended networks before relying on it for an interview.
+
+### Guest reading, community and AI features
+
+- Guests can browse `/practice` and read `/problem/:id`. Solutions, hints, running and submitting need an account. Code written before login moves to the account's draft. `/sitemap.xml` lists every problem for search engines.
+- Saved problems are stored in the account. Problems saved by older versions in the browser are imported once.
+- `/leaderboard` is opt-in: members appear only after joining with a display name and optional college. Each problem scores once, at the first accepted submission (easy 10, medium 20, hard 30). Weeks start on Monday, Asia/Kolkata.
+- Any member can create up to three active private contests from `/events`. They open only through an invite link, and the organizer cannot compete. Participants who solve at least one problem can open a certificate from two minutes after the end; `/certificate/:code` is public to anyone who has the link.
+- AI code review works on the member's own accepted submissions and is stored after the first request. `AI_DAILY_LIMIT` (default 20) caps new reviews per member per day. Reviews send the code to Google Gemini.
+- Weak-topic interviews use topics with incorrect submissions. Without AI they use a guided question set based on the same topics.
+- Hints and explanations have authored Hinglish versions in `Backend/src/data/hinglish.js`. The AI assistant can also reply in Hinglish.
+- `hard-problems-v1` adds 12 hard problems. `extra-hidden-tests-v1` adds four hidden tests to most seed problems, skipping any whose statement was edited. Regenerate them with `node Backend/scripts/generateHiddenTests.js`.
+- Run the full HTTP flow against a disposable database with `TEST_MONGO_URL=mongodb://127.0.0.1:27017/hackorbit_test npm test --prefix Backend`.
