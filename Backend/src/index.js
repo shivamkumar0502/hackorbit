@@ -40,6 +40,12 @@ app.set('trust proxy', 1);
 app.use(express.json());
 app.use(cookieParser());
 
+// Vercel proxies /api, so make sure no shared cache stores per-user responses.
+app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'private, no-cache');
+    next();
+});
+
 app.use('/auth', authRouter);
 app.use('/api/auth', authRouter);
 app.use('/user', profileRoutes);
